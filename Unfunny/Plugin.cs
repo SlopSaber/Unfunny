@@ -1,6 +1,6 @@
 ﻿using HarmonyLib;
 using IPA;
-using System.Reflection;
+using Unfunny.HarmonyPatches;
 using IPALogger = IPA.Logging.Logger;
 
 namespace Unfunny
@@ -17,17 +17,19 @@ namespace Unfunny
         public Plugin(IPALogger logger)
         {
             Log = logger;
-            HarmonyInstance.PatchAll(Assembly.GetExecutingAssembly());
+            SeasonalDateOverrides.Enable();
         }
 
         [OnEnable]
         public void OnEnable()
-        { }
+        {
+            SeasonalDateOverrides.Enable();
+        }
 
         [OnDisable]
         public void OnDisable()
         {
-            HarmonyInstance.UnpatchSelf();
+            SeasonalDateOverrides.Disable();
         }
     }
 }
