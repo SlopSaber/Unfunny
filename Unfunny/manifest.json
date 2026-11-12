@@ -5,7 +5,7 @@
   "author": "Kaitlyn",
   "version": "1.0.0",
   "description": "Stops certain plugins from showing unfunny or unwanted content on certain days in the year.",
-  "gameVersion": "1.45.3",
+  "gameVersion": "1.46.0",
   "dependsOn": {
     "BSIPA": "^5.0.0"
   },
