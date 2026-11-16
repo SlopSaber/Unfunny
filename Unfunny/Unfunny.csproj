@@ -106,7 +106,7 @@
     <LegatoManifestResourceName>Unfunny.manifest.json</LegatoManifestResourceName>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.64" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-local.65" PrivateAssets="all" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="..\BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
