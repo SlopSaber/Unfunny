@@ -97,6 +97,7 @@
   </ItemGroup>
   <ItemGroup />
   <PropertyGroup>
+    <GameVersion Condition="'$(GameVersion)' == '' AND '$(LegatoTargetVersion)' != ''">$(LegatoTargetVersion)</GameVersion>
     <GameVersion Condition="'$(GameVersion)' == ''">1.46.0</GameVersion>
     <LegatoSourceVersion>1.45.3</LegatoSourceVersion>
     <LegatoTargetVersion Condition="'$(LegatoTargetVersion)' == ''">$(GameVersion)</LegatoTargetVersion>
@@ -106,7 +107,7 @@
     <LegatoManifestResourceName>Unfunny.manifest.json</LegatoManifestResourceName>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="LegatoBS" Version="0.1.2-local.65" PrivateAssets="all" />
+    <PackageReference Include="LegatoBS" Version="0.1.2-chaos.52" PrivateAssets="all" />
   </ItemGroup>
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="..\BSIPA.Layout.targets" Condition="Exists('$(GameDirectory)\IPA\Data\Managed\IPA.Loader.dll') OR Exists('$(BeatSaberDir)\IPA\Data\Managed\IPA.Loader.dll')" />
