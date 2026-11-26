@@ -13,7 +13,9 @@ namespace Unfunny.HarmonyPatches
         private static readonly HashSet<MethodBase> PatchedMethods = new();
         private static readonly Dictionary<FieldInfo, bool> CachedFlags = new();
         private static readonly MethodInfo NowGetter = typeof(DateTime).GetProperty(nameof(DateTime.Now)).GetGetMethod();
-        private static readonly MethodInfo Replacement = typeof(SeasonalDateOverrides).GetMethod(nameof(GetSeasonalNow), DeclaredMembers);
+        private static readonly MethodInfo UtcNowGetter = typeof(DateTime).GetProperty(nameof(DateTime.UtcNow)).GetGetMethod();
+        private static readonly MethodInfo SeasonalNow = typeof(SeasonalDateOverrides).GetMethod(nameof(GetSeasonalNow), DeclaredMembers);
+        private static readonly MethodInfo SeasonalUtcNow = typeof(SeasonalDateOverrides).GetMethod(nameof(GetSeasonalUtcNow), DeclaredMembers);
         private static readonly HarmonyMethod TranspilerMethod = new(typeof(SeasonalDateOverrides), nameof(Transpiler));
         private static readonly Target[] Targets =
         {
@@ -24,7 +26,8 @@ namespace Unfunny.HarmonyPatches
             new("MenuSaberColors", "MenuSaberColors.Plugin", "get_IsAprilFools"),
             new("BeatSaviorUI", "BeatSaviorUI.Plugin", ".ctor"),
             new("SongCore", "SongCore.UI.ProgressBar", "Awake"),
-            new("CustomSabersLite", "CustomSabersLite.Installers.MenuInstaller", "InstallBindings"),
+            new("CustomSabersLite", "CustomSabersLite.Installers.CustomSabersMenuInstaller", "InstallBindings",
+                "CustomSabersLite.Installers.MenuInstaller"),
             new("Shaffuru", "Shaffuru.GameLogic.IntroPlayer", "Initialize"),
             new("Shaffuru", "Shaffuru.MenuLogic.Anlasser", "UpdateFakeBeatmap")
         };
@@ -99,6 +102,8 @@ namespace Unfunny.HarmonyPatches
                 try
                 {
                     var type = assembly.GetType(target.TypeName, false);
+                    if (type == null && target.FallbackTypeName != null)
+                        type = assembly.GetType(target.FallbackTypeName, false);
                     if (type != null)
                     {
                         if (target.MethodName == ".ctor")
@@ -154,14 +159,18 @@ namespace Unfunny.HarmonyPatches
         {
             foreach (var instruction in instructions)
             {
-                if (instruction.Calls(NowGetter)) instruction.operand = Replacement;
+                if (instruction.Calls(NowGetter)) instruction.operand = SeasonalNow;
+                else if (instruction.Calls(UtcNowGetter)) instruction.operand = SeasonalUtcNow;
                 yield return instruction;
             }
         }
 
-        private static DateTime GetSeasonalNow()
+        private static DateTime GetSeasonalNow() => AdjustSeasonalDate(DateTime.Now);
+
+        private static DateTime GetSeasonalUtcNow() => AdjustSeasonalDate(DateTime.UtcNow);
+
+        private static DateTime AdjustSeasonalDate(DateTime result)
         {
-            var result = DateTime.Now;
             if (!_enabled) return result;
             var month = result.Month;
             var day = result.Day;
@@ -175,12 +184,14 @@ namespace Unfunny.HarmonyPatches
             internal readonly string AssemblyName;
             internal readonly string TypeName;
             internal readonly string MethodName;
+            internal readonly string FallbackTypeName;
 
-            internal Target(string assemblyName, string typeName, string methodName)
+            internal Target(string assemblyName, string typeName, string methodName, string fallbackTypeName = null)
             {
                 AssemblyName = assemblyName;
                 TypeName = typeName;
                 MethodName = methodName;
+                FallbackTypeName = fallbackTypeName;
             }
         }
     }
